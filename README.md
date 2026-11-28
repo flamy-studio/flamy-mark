@@ -27,7 +27,8 @@ Requires Docker Engine with Compose v2. The default deployment exposes Nginx on 
 
 ```bash
 cp .env.example .env
-docker compose up -d --build --wait
+docker compose build --pull --no-cache
+docker compose up -d --no-build --wait
 ```
 
 Open <http://localhost:8080/?lang=en>. See [deployment](docs/deployment.md) for external HTTPS ingress and [configuration](docs/configuration.md) for limits. Do not expose the app or Redis directly.
@@ -48,7 +49,7 @@ This is not an authenticated document vault. Result URLs are bearer capabilities
 
 ## Release status
 
-Version 0.9.0 has passed local compilation, all 48 automated tests and both dependency security gates. The production npm audit reported zero known vulnerabilities; four Moderate development-graph entries remain. All 13 bundled third-party assets match their upstream releases byte-for-byte. Linux CI on Node.js 22/24 and Docker/Redis acceptance passed; container image vulnerability review is pending. See [audit](docs/audit.md).
+Version 0.9.0 has passed local compilation, all 48 automated tests and both dependency security gates. The production npm audit reported zero known vulnerabilities; four Moderate development-graph entries remain. All 13 bundled third-party assets match their upstream releases byte-for-byte. Linux CI on Node.js 22/24 and Docker/Redis acceptance passed; initial image scan found High findings; container remediation and rescan are pending. See [audit](docs/audit.md).
 
 ## License
 

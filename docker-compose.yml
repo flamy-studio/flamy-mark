@@ -51,7 +51,7 @@ services:
     logging:
       options: {max-size: '10m', max-file: '3'}
   redis:
-    image: redis:7-alpine
+    build: ./docker/redis
     restart: unless-stopped
     command: [redis-server, --save, '', --appendonly, 'no', --maxmemory, 96mb, --maxmemory-policy, volatile-ttl]
     networks: [backend]
@@ -62,7 +62,7 @@ services:
       retries: 12
     mem_limit: 256m
   nginx:
-    image: nginx:1.30-alpine
+    build: ./docker/nginx
     restart: unless-stopped
     ports:
       - '${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:80'

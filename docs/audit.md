@@ -2,7 +2,7 @@
 
 # Source audit and acceptance — 2026-11-28
 
-Baseline: provided source snapshot version 0.8.12. Candidate: 0.9.0. No legacy Git history or private deployment identifiers are carried forward. This report records the initial static review, subsequent local acceptance and successful Linux/Compose acceptance. Image vulnerability review remains pending.
+Baseline: provided source snapshot version 0.8.12. Candidate: 0.9.0. No legacy Git history or private deployment identifiers are carried forward. This report records the initial static review, subsequent local acceptance and successful Linux/Compose acceptance. The initial image review found High findings; a remediated build and rescan are pending.
 
 | Finding | Candidate change |
 |---|---|
@@ -80,9 +80,23 @@ Evidence: [CI run 46200796538](https://github.com/flamy-studio/flamy-mark/action
 | npm prune --omit=dev | 231 packages audited; 0 known vulnerabilities |
 | Runtime glob/minimatch inventory | No glob; minimatch 5.1.9 via EJS/Jake/Filelist, outside the reported affected range |
 | Full development audit | Four Moderate records; no High/Critical; agreed gate passed |
-| Container image CVE review | PENDING; separate from npm audit |
+| Container image CVE review | Initial scan completed in subsequent run; see below |
 | Browser visual regression, load and public ingress acceptance | NOT RUN |
 
 The `punycode` and `url.parse()` deprecation warnings observed in setup-node are tooling warnings, not application test failures. The images are rebuilt from mutable base tags; this run does not certify future builds or live deployments.
 
-Verdict: LOCAL AND LINUX/COMPOSE ACCEPTANCE PASSED / IMAGE CVE REVIEW PENDING.
+Verdict: LOCAL AND LINUX/COMPOSE ACCEPTANCE PASSED / IMAGE REMEDIATION AND RESCAN PENDING.
+
+## Initial container vulnerability review — 2026-11-28 (UTC)
+
+Evidence: [CI run 46201392091](https://github.com/flamy-studio/flamy-mark/actions/runs/46201392091), Trivy 0.76.2, maintainer-provided filtered log.
+
+| Image / category | Low | Medium | High | Critical | Total |
+|---|---:|---:|---:|---:|---:|
+| App / OS | 4 | 7 | 0 | 0 | 11 |
+| App / JS | 1 | 12 | 10 | 0 | 23 |
+| Redis | 6 | 7 | 2 | 0 | 15 |
+| Nginx | 3 | 7 | 6 | 0 | 16 |
+| Total | 14 | 33 | 18 | 0 | 65 |
+
+Counts are findings, not unique CVEs. OS findings involve OpenSSL, zlib, libexpat and libxml2. App JS findings are consistent with the bundled global npm graph; the filtered report did not preserve target paths, so attribution is provisional. Remediation: refresh Alpine packages in all three images and remove unused package managers from the app runtime filesystem. No application dependencies changed. New CI prints Trivy target paths and fails on any High/Critical finding after scanning all three images. The rebuilt images and revised checks have not yet run; the first report was informational only.

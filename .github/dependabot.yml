@@ -8,7 +8,7 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-minor", "version-update:semver-patch"]
   - package-ecosystem: docker
-    directory: /
+    directories: ["/", "/docker/redis", "/docker/nginx"]
     schedule:
       interval: weekly
     allow:

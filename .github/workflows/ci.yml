@@ -35,11 +35,12 @@ jobs:
         with:
           persist-credentials: false
       - run: docker compose config --quiet
-      - run: docker compose up -d --build --wait --wait-timeout 120
+      - run: docker compose build --pull --no-cache
+      - run: docker compose up -d --no-build --wait --wait-timeout 120
       - name: Check runtime dependency isolation
         run: |
-          docker compose exec -T app node -e 'for (const name of ["mocha", "nodemon", "rimraf", "chai", "supertest", "cross-env", "concurrently", "clean-css-cli"]) { try { const resolved = require.resolve(name); console.error("Unexpected development package:", name, resolved); process.exitCode = 1; } catch (error) { if (error.code !== "MODULE_NOT_FOUND") throw error; } }'
-          docker compose exec -T app npm ls glob minimatch --all
+          docker compose exec -T app node - < tests/runtime-dependencies.cjs
+          docker compose exec -T app sh -ec 'for tool in npm npx yarn yarnpkg corepack pnpm pnpx; do if command -v "$tool"; then echo "Unexpected runtime tool: $tool" >&2; exit 1; fi; done'
       - run: python3 tests/compose-smoke.py
       - name: Review container image vulnerabilities
         if: github.event_name != 'pull_request'
@@ -49,6 +50,7 @@ jobs:
           set -euo pipefail
           scan_dir=$(mktemp -d)
           cache_dir=$(mktemp -d)
+          trap 'rm -rf "$scan_dir"; rm -rf "$cache_dir" || true' EXIT
           docker pull "$TRIVY_IMAGE"
           docker run --rm "$TRIVY_IMAGE" --version
           for service in app redis nginx; do
@@ -61,10 +63,11 @@ jobs:
               -v "$scan_dir:/scan:ro" \
               -v "$cache_dir:/root/.cache/trivy" \
               "$TRIVY_IMAGE" image --input "/scan/$service.tar" \
-              --scanners vuln --format table --exit-code 0 --timeout 10m
+              --scanners vuln --format json --list-all-pkgs --no-progress --exit-code 0 --timeout 10m > "$scan_dir/$service.json"
             rm -f "$scan_dir/$service.tar"
             echo "::endgroup::"
           done
+          python3 tests/report-image-vulnerabilities.py "$scan_dir"
       - if: failure()
         run: docker compose logs --no-color --tail 100
       - if: always()

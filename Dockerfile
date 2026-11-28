@@ -3,6 +3,8 @@ FROM node:22-alpine AS builder
 
 WORKDIR /app
 
+RUN apk upgrade --no-cache
+
 COPY package*.json ./
 RUN npm ci --ignore-scripts
 
@@ -18,8 +20,13 @@ LABEL org.opencontainers.image.source="https://github.com/flamy-studio/flamy-mar
 
 WORKDIR /app
 
-# Install dumb-init for proper signal handling
-RUN apk add --no-cache dumb-init
+# Refresh Alpine packages and keep only the Node runtime, not package managers.
+RUN apk upgrade --no-cache \
+    && apk add --no-cache dumb-init \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+       /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+       /usr/local/bin/yarn /usr/local/bin/yarnpkg /usr/local/bin/pnpm /usr/local/bin/pnpx \
+       /opt/yarn-v*
 
 # Create non-root user
 RUN addgroup -g 1001 -S flamy && adduser -S -u 1001 -G flamy flamy
