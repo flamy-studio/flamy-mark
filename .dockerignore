@@ -1,0 +1,10 @@
+node_modules
+.git
+.env
+.env.*
+!.env.example
+dist
+logs
+ssl
+*.log
+public/css/custom.min.css

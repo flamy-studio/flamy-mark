@@ -1,0 +1,595 @@
+<%# SPDX-License-Identifier: MPL-2.0 %>
+<section class="hero-banner">
+  <div class="container has-text-centered">
+    <div class="hero-eyebrow">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/icons/lucide-sprite.svg#flame"></use></svg>
+      Markdown Cleaner
+    </div>
+    <h1 class="hero-title"><%= t('ui.hero.title') %></h1>
+    <p class="hero-sub"><%= t('ui.hero.subtitle') %></p>
+  </div>
+</section>
+
+<section class="main-section">
+  <div class="container">
+    <div class="columns is-desktop">
+
+      <div class="column is-half-desktop">
+        <div class="panel-card">
+          <div class="panel-header">
+            <span class="panel-dot"></span>
+            <span class="panel-header-label">Input</span>
+          </div>
+          <div class="panel-body">
+
+            <form
+              hx-post="/convert?lang=<%= lang %>"
+              hx-target="#result-zone"
+              hx-swap="innerHTML"
+              hx-encoding="multipart/form-data"
+              id="convert-form">
+
+              <div class="field">
+                <div class="is-flex is-align-items-center is-justify-content-space-between mb-2">
+                  <label class="label mb-0"><%= t('ui.input.label') %></label>
+                  <button
+                    type="button"
+                    id="preview-button"
+                    class="options-master-trigger preview-trigger"
+                    aria-label="<%= t('ui.preview.button') %>">
+                    <%= t('ui.preview.button') %>
+                  </button>
+                </div>
+                <div class="control">
+                  <textarea
+                    class="textarea"
+                    name="markdown"
+                    rows="13"
+                    placeholder="<%= t('ui.input.placeholder') %>"></textarea>
+                </div>
+              </div>
+
+              <div class="field field-spaced">
+                <div class="options-header is-flex is-align-items-center is-justify-content-space-between">
+                  <label class="label options-label mb-0"><%= t('ui.options.label') %></label>
+                  <button
+                    type="button"
+                    id="options-master-toggle"
+                    class="options-master-trigger"
+                    data-bulk-master
+                    data-state="none"
+                    aria-label="<%= t('ui.options.bulkSelectAll') %>">
+                    <span id="options-master-toggle-text"><%= t('ui.options.bulkSelectAll') %></span>
+                  </button>
+                </div>
+                <div class="options-grid">
+                  <label class="checkbox-option">
+                    <input type="checkbox" name="removeFormatting" data-bulk-target="true">
+                    <span><%= t('ui.options.removeFormatting') %></span>
+                  </label>
+                  <label class="checkbox-option">
+                    <input type="checkbox" name="removeHeaders" data-bulk-target="true">
+                    <span><%= t('ui.options.removeHeaders') %></span>
+                  </label>
+                  <label class="checkbox-option">
+                    <input type="checkbox" name="removeLinks" data-bulk-target="true">
+                    <span><%= t('ui.options.removeLinks') %></span>
+                  </label>
+                  <label class="checkbox-option">
+                    <input type="checkbox" name="removeCode" data-bulk-target="true">
+                    <span><%= t('ui.options.removeCode') %></span>
+                  </label>
+                  <label class="checkbox-option">
+                    <input type="checkbox" name="removeTables" data-bulk-target="true">
+                    <span><%= t('ui.options.removeTables') %></span>
+                  </label>
+                  <label class="checkbox-option">
+                    <input type="checkbox" name="removeHTML" data-bulk-target="true">
+                    <span><%= t('ui.options.removeHTML') %></span>
+                  </label>
+                  <label class="checkbox-option">
+                    <input type="checkbox" name="removeEmoji" data-bulk-target="true">
+                    <span><%= t('ui.options.removeEmoji') %></span>
+                  </label>
+                  <label class="checkbox-option">
+                    <input type="checkbox" name="removeBrokenChars" data-bulk-target="true">
+                    <span><%= t('ui.options.removeBrokenChars') %></span>
+                  </label>
+                  <label class="checkbox-option">
+                    <input type="checkbox" name="removeUrls" data-bulk-target="true">
+                    <span><%= t('ui.options.removeUrls') %></span>
+                  </label>
+                  <label class="checkbox-option">
+                    <input type="checkbox" name="removeMentionsAndHashtags" data-bulk-target="true">
+                    <span><%= t('ui.options.removeMentionsAndHashtags') %></span>
+                  </label>
+                  <label class="checkbox-option">
+                    <input type="checkbox" name="normalizeWhitespace" checked data-bulk-exclude="true">
+                    <span><%= t('ui.options.normalizeWhitespace') %></span>
+                  </label>
+                  <label class="checkbox-option checkbox-option-full">
+                    <input type="checkbox" name="keepLists" checked data-bulk-exclude="true">
+                    <span><%= t('ui.options.keepLists') %></span>
+                  </label>
+                </div>
+              </div>
+
+              <p class="upload-divider"><span><%= t('ui.input.or') %></span></p>
+              <div class="file has-name is-fullwidth">
+                <label class="file-label">
+                  <input class="file-input" type="file" name="file" accept=".md,.markdown" id="file-input">
+                  <span class="file-cta">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/icons/lucide-sprite.svg#file-text"></use></svg>
+                    <span class="file-label-text">&nbsp;<%= t('ui.input.fileButton') %></span>
+                  </span>
+                  <span class="file-name file-name-with-clear">
+                    <span class="file-name-text" id="file-name-display"><%= t('ui.input.noFile') %></span>
+                    <button
+                      type="button"
+                      id="file-clear-button"
+                      class="file-clear-button"
+                      aria-label="<%= t('ui.input.clearFile') %>"
+                      title="<%= t('ui.input.clearFile') %>"
+                      hidden>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/icons/lucide-sprite.svg#x"></use></svg>
+                    </button>
+                  </span>
+                </label>
+              </div>
+              <button type="submit" class="button is-fullwidth clean-btn mt-2" data-submit-button>
+                <span class="btn-text is-flex is-align-items-center is-justify-content-center">
+                  <svg class="icon icon-sm mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/icons/lucide-sprite.svg#sparkles"></use></svg>
+                  <%= t('ui.buttons.clean') %>
+                </span>
+              </button>
+            </form>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="column is-half-desktop">
+        <div class="panel-card output-panel-card">
+          <div class="panel-header">
+            <span class="panel-dot panel-dot-muted"></span>
+            <span class="panel-header-label">Output</span>
+          </div>
+          <div class="panel-body output-panel-body">
+            <div id="result-processing" class="result-processing" role="status" aria-live="polite" aria-hidden="true">
+              <div class="result-processing-loader" aria-hidden="true">
+                <span class="result-processing-track"></span>
+                <span class="result-processing-indicator"></span>
+              </div>
+              <progress class="progress is-small result-processing-bar" max="100"><%= t('ui.result.processing') %></progress>
+              <p class="result-processing-text"><%= t('ui.result.processing') %></p>
+            </div>
+            <div id="result-zone">
+              <% if (typeof error !== 'undefined' && error) { %>
+                <%- include('../fragments/error', { error: error }) %>
+              <% } else { %>
+              <div class="empty-result">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/icons/lucide-sprite.svg#sparkles"></use></svg>
+                <p><%= t('ui.result.empty') %></p>
+              </div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<%- include('../fragments/seo-section') %>
+<%- include('../fragments/seo-faq') %>
+
+<section class="main-section seo-studio-section">
+  <div class="container">
+    <div class="panel-card seo-studio-card">
+      <div class="panel-header">
+        <span class="panel-dot"></span>
+        <span class="panel-header-label"><%= t('ui.studioSection.eyebrow') %></span>
+      </div>
+      <div class="panel-body seo-studio-body content">
+        <h2 class="title is-5 seo-studio-title"><%= t('ui.studioSection.title') %></h2>
+        <p class="seo-studio-copy"><%= t('ui.studioSection.body') %></p>
+        <a href="https://flamy.studio" class="button seo-studio-link" target="_blank" rel="noopener noreferrer">
+          <svg class="seo-studio-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/icons/lucide-sprite.svg#external-link"></use></svg>
+          <%= t('ui.studioSection.linkLabel') %>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var convertForm = document.getElementById('convert-form');
+    var fileInput = document.getElementById('file-input');
+    var fileNameDisplay = document.getElementById('file-name-display');
+    var markdownInput = convertForm ? convertForm.querySelector('textarea[name="markdown"]') : null;
+    var previewButton = document.getElementById('preview-button');
+    var fileClearButton = document.getElementById('file-clear-button');
+    var noFileLabel = '<%= t("ui.input.noFile") %>';
+    var formStateKey = 'flamy_mark:v1:convert_form_state';
+    var optionsMasterToggle = document.getElementById('options-master-toggle');
+    var optionsMasterToggleText = document.getElementById('options-master-toggle-text');
+    var masterToggleLabels = {
+      none: '<%= t("ui.options.bulkSelectAll") %>',
+      partial: '<%= t("ui.options.bulkSelectAll") %>',
+      all: '<%= t("ui.options.bulkClearAll") %>'
+    };
+    var bulkTargets = convertForm ? Array.prototype.slice.call(convertForm.querySelectorAll('input[type="checkbox"][data-bulk-target="true"]')) : [];
+    var resultZone = document.getElementById('result-zone');
+    var resultProcessing = document.getElementById('result-processing');
+    var langSwitchLinks = document.querySelectorAll('[data-lang-switch-link]');
+
+    function getFormStateStorage() {
+      try {
+        return window.sessionStorage;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function persistFormState() {
+      if (!convertForm) return;
+      var storage = getFormStateStorage();
+      if (!storage) return;
+
+      var optionStates = {};
+      var optionInputs = convertForm.querySelectorAll('input[type="checkbox"][name]');
+      Array.prototype.forEach.call(optionInputs, function(input) {
+        optionStates[input.name] = !!input.checked;
+      });
+
+      var state = {
+        markdown: markdownInput ? markdownInput.value : '',
+        options: optionStates,
+        fileName: fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0].name : ''
+      };
+
+      try { storage.setItem(formStateKey, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function restoreFormState() {
+      if (!convertForm) return;
+      var storage = getFormStateStorage();
+      if (!storage) return;
+
+      var rawState;
+      try { rawState = storage.getItem(formStateKey); } catch (_) { return; }
+      if (!rawState) return;
+
+      try {
+        var state = JSON.parse(rawState);
+
+        if (markdownInput && typeof state.markdown === 'string') {
+          markdownInput.value = state.markdown;
+        }
+
+        if (state.options && typeof state.options === 'object') {
+          var optionInputs = convertForm.querySelectorAll('input[type="checkbox"][name]');
+          Array.prototype.forEach.call(optionInputs, function(input) {
+            if (Object.prototype.hasOwnProperty.call(state.options, input.name)) {
+              input.checked = !!state.options[input.name];
+            }
+          });
+        }
+
+      } catch (err) {
+        storage.removeItem(formStateKey);
+      }
+    }
+
+    function getSelectedFileName() {
+      return fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0].name : '';
+    }
+
+    function syncFileUiState() {
+      var selectedFileName = getSelectedFileName();
+      var hasFile = !!selectedFileName;
+
+      if (fileNameDisplay) {
+        fileNameDisplay.textContent = hasFile ? selectedFileName : noFileLabel;
+      }
+
+      if (fileClearButton) {
+        fileClearButton.hidden = !hasFile;
+        fileClearButton.setAttribute('aria-hidden', hasFile ? 'false' : 'true');
+      }
+    }
+
+    function clearSelectedFile() {
+      if (!fileInput) return;
+      fileInput.value = '';
+      syncFileUiState();
+      persistFormState();
+      syncPreviewAvailability();
+    }
+
+    if (fileInput) {
+      fileInput.addEventListener('change', function() {
+        syncFileUiState();
+        persistFormState();
+        syncPreviewAvailability();
+      });
+    }
+
+    if (fileClearButton) {
+      fileClearButton.addEventListener('mousedown', function(evt) {
+        evt.preventDefault();
+      });
+
+      fileClearButton.addEventListener('click', function(evt) {
+        evt.preventDefault();
+        evt.stopPropagation();
+        clearSelectedFile();
+      });
+    }
+
+    if (markdownInput) {
+      markdownInput.addEventListener('input', function() {
+        persistFormState();
+        syncPreviewAvailability();
+      });
+    }
+
+    function syncPreviewAvailability() {
+      if (!previewButton) return;
+      var hasText = !!(markdownInput && markdownInput.value && markdownInput.value.trim().length > 0);
+      var hasFile = !!(fileInput && fileInput.files && fileInput.files.length > 0);
+      var isEnabled = hasText || hasFile;
+
+      previewButton.disabled = !isEnabled;
+      previewButton.setAttribute('aria-disabled', isEnabled ? 'false' : 'true');
+    }
+
+    function submitPreview() {
+      if (!convertForm || !previewButton || previewButton.disabled) return;
+
+      persistFormState();
+
+      var originalAttrs = {
+        hxPost: convertForm.getAttribute('hx-post'),
+        hxTarget: convertForm.getAttribute('hx-target'),
+        hxSwap: convertForm.getAttribute('hx-swap'),
+        hxEncoding: convertForm.getAttribute('hx-encoding'),
+        action: convertForm.getAttribute('action'),
+        method: convertForm.getAttribute('method'),
+        enctype: convertForm.getAttribute('enctype'),
+        target: convertForm.getAttribute('target')
+      };
+
+      function restoreFormAttributes() {
+        if (originalAttrs.hxPost !== null) convertForm.setAttribute('hx-post', originalAttrs.hxPost); else convertForm.removeAttribute('hx-post');
+        if (originalAttrs.hxTarget !== null) convertForm.setAttribute('hx-target', originalAttrs.hxTarget); else convertForm.removeAttribute('hx-target');
+        if (originalAttrs.hxSwap !== null) convertForm.setAttribute('hx-swap', originalAttrs.hxSwap); else convertForm.removeAttribute('hx-swap');
+        if (originalAttrs.hxEncoding !== null) convertForm.setAttribute('hx-encoding', originalAttrs.hxEncoding); else convertForm.removeAttribute('hx-encoding');
+        if (originalAttrs.action !== null) convertForm.setAttribute('action', originalAttrs.action); else convertForm.removeAttribute('action');
+        if (originalAttrs.method !== null) convertForm.setAttribute('method', originalAttrs.method); else convertForm.removeAttribute('method');
+        if (originalAttrs.enctype !== null) convertForm.setAttribute('enctype', originalAttrs.enctype); else convertForm.removeAttribute('enctype');
+        if (originalAttrs.target !== null) convertForm.setAttribute('target', originalAttrs.target); else convertForm.removeAttribute('target');
+      }
+
+      convertForm.removeAttribute('hx-post');
+      convertForm.removeAttribute('hx-target');
+      convertForm.removeAttribute('hx-swap');
+      convertForm.removeAttribute('hx-encoding');
+      convertForm.setAttribute('action', '/preview?lang=<%= lang %>');
+      convertForm.setAttribute('method', 'post');
+      convertForm.setAttribute('enctype', 'multipart/form-data');
+      convertForm.setAttribute('target', '_blank');
+
+      try {
+        convertForm.submit();
+      } catch (err) {
+        showUiError('<%= t("ui.preview.errors.requestFailed") %>');
+      } finally {
+        restoreFormAttributes();
+      }
+    }
+
+    if (previewButton) {
+      previewButton.addEventListener('click', submitPreview);
+    }
+
+    if (convertForm) {
+      var optionInputs = convertForm.querySelectorAll('input[type="checkbox"][name]');
+      Array.prototype.forEach.call(optionInputs, function(input) {
+        input.addEventListener('change', persistFormState);
+      });
+    }
+
+    Array.prototype.forEach.call(langSwitchLinks, function(link) {
+      link.addEventListener('click', persistFormState);
+    });
+
+    function setSubmitLoading(form, isLoading) {
+      if (!form) return;
+      var submitBtn = form.querySelector('[data-submit-button]');
+      if (!submitBtn) return;
+
+      if (isLoading) {
+        submitBtn.classList.add('is-loading');
+        submitBtn.disabled = true;
+      } else {
+        submitBtn.classList.remove('is-loading');
+        submitBtn.disabled = false;
+      }
+    }
+
+    function syncProcessingState() {
+      var isBusy = convertForm && convertForm.dataset.loading === 'true';
+
+      if (resultProcessing) {
+        resultProcessing.classList.toggle('is-active', !!isBusy);
+        resultProcessing.setAttribute('aria-hidden', isBusy ? 'false' : 'true');
+      }
+
+      if (resultZone) {
+        resultZone.setAttribute('aria-busy', isBusy ? 'true' : 'false');
+      }
+    }
+
+    function resolveFormFromEvent(evt) {
+      var elt = evt && evt.detail ? evt.detail.elt : null;
+      if (!elt || !elt.closest) return null;
+      return elt.closest('form');
+    }
+
+    function showUiError(message) {
+      if (!resultZone) return;
+      resultZone.innerHTML =
+        '<div class="error-fragment">' +
+          '<svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/icons/lucide-sprite.svg#triangle-alert"></use></svg>' +
+          '<span class="error-text"></span>' +
+          '<button class="error-close" onclick="this.closest(\'.error-fragment\').remove()" aria-label="Close">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/icons/lucide-sprite.svg#x"></use></svg>' +
+          '</button>' +
+        '</div>';
+
+      var errorText = resultZone.querySelector('.error-text');
+      if (errorText) errorText.textContent = message;
+      setupErrorAutoDismiss(resultZone);
+    }
+
+    function dismissErrorFragment(fragment) {
+      if (!fragment || fragment.dataset.dismissing === 'true') return;
+      fragment.dataset.dismissing = 'true';
+      fragment.classList.add('is-fading');
+
+      var removed = false;
+      function removeNow() {
+        if (removed) return;
+        removed = true;
+        if (fragment && fragment.parentNode) {
+          fragment.remove();
+        }
+      }
+
+      fragment.addEventListener('transitionend', removeNow, { once: true });
+      setTimeout(removeNow, 260);
+    }
+
+    function setupErrorAutoDismiss(scope) {
+      if (!scope || !scope.querySelectorAll) return;
+
+      var fragments = scope.querySelectorAll('.error-fragment');
+      Array.prototype.forEach.call(fragments, function(fragment) {
+        if (fragment.dataset.autodismissScheduled === 'true') return;
+        fragment.dataset.autodismissScheduled = 'true';
+
+        setTimeout(function() {
+          dismissErrorFragment(fragment);
+        }, 3000);
+      });
+    }
+
+    function validateSingleSource() {
+      var hasText = !!(markdownInput && markdownInput.value && markdownInput.value.trim().length > 0);
+      var hasFile = !!(fileInput && fileInput.files && fileInput.files.length > 0);
+
+      if (hasText && hasFile) {
+        showUiError('<%= t("ui.errors.sourceConflict") %>');
+        return false;
+      }
+
+      if (!hasText && !hasFile) {
+        showUiError('<%= t("ui.errors.sourceRequired") %>');
+        return false;
+      }
+
+      return true;
+    }
+
+    function syncMasterToggleState() {
+      if (!optionsMasterToggle || !bulkTargets.length) return;
+
+      var checkedCount = bulkTargets.filter(function(cb) { return cb.checked; }).length;
+      var nextState = 'none';
+
+      if (checkedCount === bulkTargets.length) {
+        nextState = 'all';
+      } else if (checkedCount > 0) {
+        nextState = 'partial';
+      }
+
+      optionsMasterToggle.dataset.state = nextState;
+      optionsMasterToggle.setAttribute('aria-label', masterToggleLabels[nextState]);
+      if (optionsMasterToggleText) {
+        optionsMasterToggleText.textContent = masterToggleLabels[nextState];
+      }
+    }
+
+    if (optionsMasterToggle && bulkTargets.length) {
+      optionsMasterToggle.addEventListener('click', function() {
+        var nextState = optionsMasterToggle.dataset.state !== 'all';
+        bulkTargets.forEach(function(cb) {
+          cb.checked = nextState;
+        });
+        syncMasterToggleState();
+        persistFormState();
+      });
+
+      bulkTargets.forEach(function(cb) {
+        cb.addEventListener('change', syncMasterToggleState);
+      });
+
+      syncMasterToggleState();
+    }
+
+    restoreFormState();
+    syncFileUiState();
+    syncMasterToggleState();
+    syncPreviewAvailability();
+
+    document.body.addEventListener('htmx:beforeRequest', function(evt) {
+      var form = resolveFormFromEvent(evt);
+      if (!form) return;
+      if (form !== convertForm) return;
+
+      if (!validateSingleSource()) {
+        evt.preventDefault();
+        return;
+      }
+
+      form.dataset.loading = 'true';
+      setSubmitLoading(form, true);
+      syncProcessingState();
+      persistFormState();
+    });
+
+    function finishRequest(evt) {
+      var form = resolveFormFromEvent(evt);
+      if (!form) return;
+      if (form !== convertForm) return;
+
+      form.dataset.loading = 'false';
+      setSubmitLoading(form, false);
+      syncProcessingState();
+    }
+
+    document.body.addEventListener('htmx:afterRequest', finishRequest);
+    document.body.addEventListener('htmx:responseError', finishRequest);
+    document.body.addEventListener('htmx:sendError', finishRequest);
+
+    document.body.addEventListener('htmx:responseError', function(evt) {
+      var form = resolveFormFromEvent(evt);
+      if (!form || form !== convertForm) return;
+      if (!resultZone) return;
+
+      var xhr = evt && evt.detail ? evt.detail.xhr : null;
+      var responseHtml = xhr && typeof xhr.responseText === 'string' ? xhr.responseText.trim() : '';
+
+      if (responseHtml) {
+        var doc = new DOMParser().parseFromString(responseHtml, 'text/html');
+        var error = doc.querySelector('.error-text');
+        showUiError(error ? error.textContent : '<%= t("ui.preview.errors.requestFailed") %>');
+      }
+    });
+
+    setupErrorAutoDismiss(document);
+  });
+</script>

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+logs/
+.env
+*.log
+.DS_Store
+tmp/
+ssl/
+public/css/custom.min.css
+
+.env.*
+!.env.example
+__pycache__/
+*.pyc

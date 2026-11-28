@@ -1,0 +1,8 @@
+<%# SPDX-License-Identifier: MPL-2.0 %>
+<div class="error-fragment">
+  <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/icons/lucide-sprite.svg#triangle-alert"></use></svg>
+  <span class="error-text"><%= error %></span>
+  <button class="error-close" onclick="this.closest('.error-fragment').remove()" aria-label="Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/icons/lucide-sprite.svg#x"></use></svg>
+  </button>
+</div>

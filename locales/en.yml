@@ -1,0 +1,230 @@
+ui:
+  title: "Flamy Mark's — Clean Markdown to Text"
+  seo:
+    pages:
+      home:
+        title: "Flamy Mark's — Clean Markdown to Text"
+        description: "Convert Markdown to clean plain text in seconds. Fast web tool and API with production-ready processing."
+      policy:
+        title: "Policy — Flamy Mark's"
+        description: "Privacy and terms policy for Flamy Mark's Markdown processing service."
+      apiDocs:
+        title: "API Guide — Flamy Mark's"
+        description: "Integrate Markdown to text conversion via JSON or multipart API contracts."
+      preview:
+        title: "Markdown Preview — Flamy Mark's"
+        description: "Safe Markdown preview rendering for submitted text or files."
+  footer: "Clean Markdown, zero noise"
+  footerLegal: "© 2026 Flamy Mark's. All rights burned."
+  footerStudio:
+    prefix: "Project designed and developed by"
+  footerMeta:
+    caption: "Markdown file cleaning platform with an open API."
+  nav:
+    menu: "Main menu"
+    policy: "Policy"
+    apiDocs: "API Guide"
+    preview: "Preview"
+  hero:
+    title: "Clean Markdown to Text"
+    subtitle: "Paste your Markdown and get clean, pure text in seconds"
+  input:
+    label: "Markdown Input"
+    placeholder: "Paste your Markdown here..."
+    fileButton: "Upload .md file"
+    noFile: "No file chosen"
+    clearFile: "Remove selected file"
+    or: "or upload a file"
+  options:
+    label: "Cleaning Options"
+    toggleAll: "Toggle all filters"
+    bulkSelectAll: "Select all"
+    bulkClearAll: "Clear all"
+    removeFormatting: "Remove formatting (bold, italic)"
+    removeHeaders: "Remove headers"
+    removeLinks: "Remove links (keep text)"
+    removeCode: "Remove code blocks"
+    removeTables: "Remove tables"
+    removeHTML: "Remove HTML tags"
+    removeEmoji: "Remove emoji 😎"
+    removeBrokenChars: "Remove broken encoding symbols (�)"
+    removeUrls: "Remove plain URLs"
+    removeMentionsAndHashtags: "Remove mentions and hashtags"
+    normalizeWhitespace: "Normalize spaces and empty lines"
+    keepLists: "Keep list structure"
+  buttons:
+    clean: "Clean Text"
+    copy: "Copy"
+    copied: "Copied!"
+    download: "Download .txt"
+    showFull: "Show full text"
+    uploadAndClean: "Upload & Clean"
+  counters:
+    words: "words"
+    chars: "characters"
+  result:
+    empty: "Your cleaned text will appear here"
+    largePreviewNotice: "Large result detected: preview is shown for performance. Use “Show full text” to load all content."
+    processing: "Processing..."
+  errors:
+    parse: "Failed to parse Markdown"
+    upload: "File upload failed"
+    sourceConflict: "Choose only one input source: text or file"
+    sourceRequired: "Provide text or upload a file"
+  preview:
+    eyebrow: "Preview"
+    title: "Markdown Preview"
+    intro: "Rendered markdown output with production-safe sanitization."
+    button: "Preview"
+    empty: "Preview will appear here after you submit Markdown."
+    errors:
+      required: "Provide Markdown for preview"
+      tooLarge: "Markdown is too large for preview"
+      requestFailed: "Failed to open preview"
+  policy:
+    eyebrow: "Policy"
+    title: "Privacy & Terms Policy"
+    intro: "Flamy Mark's is publicly available for free use. The project has commercial roots and is operated with production-grade standards for reliability and security."
+    section1Title: "1. Service scope"
+    section1Body: "The service converts Markdown to plain text through web UI and API endpoints. By using the service, you accept this policy and agree to lawful usage only."
+    section2Title: "2. Data handling"
+    section2Body: "Submitted content is processed only to provide conversion results. Temporary technical storage may be used to serve requested output and downloads."
+    section3Title: "3. Security and retention"
+    section3Body: "We apply technical safeguards and runtime limits. Data retention is minimized and controlled by service-side TTL and operational constraints."
+    section4Title: "4. Availability and limits"
+    section4Body: "The service can enforce request size limits, rate limits, and abuse protection. Availability can change due to maintenance or infrastructure events."
+    section5Title: "5. Commercial ownership"
+    section5Body: "The project is developed and maintained by Flamy Studio. Branding, source code, and product assets are protected by applicable law."
+    section6Title: "6. Contacts and updates"
+    section6Body: "Policy may be updated as the product evolves. Continued use after updates means acceptance of the current version."
+    updatedLabel: "Last updated:"
+    updatedAt: "2026-03-05"
+  apiDocs:
+    eyebrow: "API Guide"
+    title: "API Integration Guide"
+    intro: "The API provides Markdown-to-text conversion through a single endpoint with JSON and multipart/form-data contracts."
+    baseUrlTitle: "Base URL"
+    baseUrlValue: "https://your-domain.tld"
+    endpointTitle: "Endpoint"
+    endpointBody: "Send either JSON body with markdown, or multipart/form-data with file. Optional query parameter export=true returns plain text as downloadable file."
+    optionsTitle: "Supported options"
+    jsonExampleTitle: "JSON request example"
+    jsonExample: |-
+      {
+        "markdown": "# Header\n\nSome **bold** text and a link: https://example.com",
+        "options": {
+          "removeFormatting": true,
+          "removeHeaders": false,
+          "removeLinks": true,
+          "removeCode": false,
+          "removeTables": false,
+          "removeHTML": true,
+          "removeEmoji": false,
+          "removeBrokenChars": true,
+          "removeUrls": false,
+          "removeMentionsAndHashtags": false,
+          "normalizeWhitespace": true,
+          "keepLists": true
+        }
+      }
+    multipartExampleTitle: "Multipart request example (file upload)"
+    multipartExample: |-
+      curl -X POST "https://your-domain.tld/api/v1/convert" \
+        -F "file=@./example.md" \
+        -F "options={\"removeFormatting\":true,\"keepLists\":true}"
+    responseTitle: "JSON response contract"
+    responseExample: |-
+      {
+        "requestId": "4d847ed4-e76f-44f8-9a2d-54c74aa83267",
+        "cleanText": "Converted plain text",
+        "wordCount": 123,
+        "charCount": 987
+      }
+    responseMetaTitle: "Response metadata and error payload"
+    responseMetaBody: "All API responses include requestId for tracing. Errors include stable machine-readable code field."
+    errorResponseExample: |-
+      {
+        "error": "ValidationError",
+        "code": "VALIDATION_ERROR",
+        "message": "Invalid request format",
+        "details": "\"markdown\" is required",
+        "requestId": "8f27f0dc-a8bb-4f4f-8f91-8df2ff0f8514"
+      }
+    exportTitle: "TXT export"
+    exportBody: "Add export=true query parameter to receive text/plain response with Content-Disposition attachment."
+    validationTitle: "Strict validation rules"
+    validationBody: "Request contracts are strict: unknown fields are rejected, options must match supported keys, and export query accepts only boolean values (true/false)."
+    errorsTitle: "Validation and errors"
+    errorsBody: "The API validates payload shape, input size, and file type. On errors, the service returns structured error responses with HTTP 4xx/5xx codes."
+    limitsTitle: "Operational limits"
+    limitsBody: "Rate limits and maximum payload sizes are enforced for production stability and abuse protection."
+    limitsWindow: "Window: {{seconds}} seconds"
+    limitsJson: "JSON requests: {{max}} per window"
+    limitsUpload: "File uploads: {{max}} per window"
+    openapiTitle: "OpenAPI contract"
+    openapiBody: "Machine-readable source of truth is available as OpenAPI 3.1 spec. Use it for SDK generation, schema validation, and CI contract checks."
+  seoSection:
+    eyebrow: "About the tool"
+    title: "The fastest way to turn Markdown into clean text"
+    subtitle: "Paste Markdown from ChatGPT, Notion, GitHub, docs, or notes and get clean text without markup symbols. No sign-up, no subscription. Ready to use instantly."
+    cards:
+      - title: "Deep Markdown cleanup"
+        body: "The service removes headings, inline and block formatting, links, code blocks, HTML inserts, and noisy symbols in strict alignment with selected options."
+      - title: "Flexible per-task controls"
+        body: "Conversion can be tuned for each scenario: preserve list structure, normalize whitespace, and remove URLs, emoji, mentions, or hashtags."
+      - title: "Stable with large documents"
+        body: "For large outputs, the platform applies an optimized preview flow with on-demand full-text loading to keep the interface responsive."
+      - title: "Unified Web + API logic"
+        body: "The same cleaning engine powers both UI and API paths, ensuring consistent output across manual work and automated pipelines."
+    explainer:
+      title: "What Markdown is and why teams clean it"
+      paragraphs:
+        - "Markdown is a lightweight markup language widely used in GitHub, Notion, Obsidian, technical documentation, static publishing, and LLM-generated responses. It is excellent for rendering, but many business workflows require plain text output without markup artifacts."
+        - "In practice, syntax like bold markers, headings, links, and code fragments creates friction when content is moved into CRMs, ticketing systems, email editors, internal knowledge bases, and reporting documents that expect clean text."
+        - "Flamy Mark's addresses this reliably: you control cleanup parameters, receive reproducible output, and apply the same conversion standard in both UI usage and API integrations."
+      demo:
+        beforeLabel: "Before — Markdown"
+        afterLabel: "After — plain text"
+        before: |-
+          ## How to install dependencies
+
+          **Step 1:** open your terminal
+          - Run `npm install`
+          - Review the [documentation](https://...)
+
+          _Done! Everything works._
+        after: |-
+          How to install dependencies
+
+          Step 1: open your terminal
+          Run npm install
+          Review the documentation
+
+          Done! Everything works.
+    useCases:
+      title: "Where this is used"
+      items:
+        - "Developers and DevOps teams — normalize README files, release notes, and technical writeups before publishing to systems without reliable Markdown rendering."
+        - "Editorial and content teams — convert LLM drafts and markdown-first source material into clean text for CMS, email channels, and landing pages."
+        - "SEO and analytics specialists — extract plain text for structure, readability, and frequency analysis without markup noise."
+        - "Technical writers and operations teams — prepare clean text versions of manuals, procedures, and internal documentation quickly."
+        - "Education and research teams — clean note-taking and LLM-generated material before inclusion in reports, presentations, and learning documentation."
+        - "Marketing and communications teams — remove markdown syntax before importing content into CRMs, email platforms, and campaign tools."
+    faq:
+      title: "FAQ"
+      items:
+        - q: "Is the service free and does it require account registration?"
+          a: "Yes, the web interface is free to use and does not require registration. The default flow is intentionally straightforward: submit Markdown, select cleanup options, and get plain text output with optional .txt download."
+        - q: "What happens to submitted content after processing?"
+          a: "Content is processed by the server-side application to produce output. For runtime operations such as full-text retrieval and downloads, data may be stored temporarily and then removed according to TTL and operational configuration."
+        - q: "Which Markdown formats are supported?"
+          a: "The engine supports common Markdown variants used in documentation, note-taking, and LLM-generated content. Output is controlled via cleanup options such as link removal, HTML cleanup, whitespace normalization, and list preservation."
+        - q: "Can the service handle large documents?"
+          a: "Yes. Large outputs use an optimized preview flow that keeps the UI responsive while allowing on-demand loading of full content when needed."
+        - q: "Is this suitable for production integrations?"
+          a: "Yes. Alongside the web interface, the service provides API contracts, strict validation, operational limits, and stable response payloads, making it suitable for automated publishing pipelines and internal platforms."
+  studioSection:
+    eyebrow: "Built by"
+    title: "Flamy Studio"
+    body: "Flamy Mark's is part of Flamy Studio's product portfolio. We design and ship web services, interfaces, and internal platforms with focus on stability, performance, and engineering quality."
+    linkLabel: "Visit flamy.studio"

@@ -1,0 +1,27 @@
+<%# SPDX-License-Identifier: MPL-2.0 %>
+<section class="main-section seo-faq-section">
+  <div class="container">
+    <div class="panel-card seo-content-card">
+      <div class="panel-header">
+        <span class="panel-dot panel-dot-muted"></span>
+        <span class="panel-header-label"><%= t('ui.seoSection.faq.title') %></span>
+      </div>
+
+      <div class="panel-body content">
+        <h3 class="title is-5 seo-content-block-title"><%= t('ui.seoSection.faq.title') %></h3>
+        <% const faqItems = t('ui.seoSection.faq.items', { returnObjects: true }) || []; %>
+        <div class="seo-faq-list">
+          <% faqItems.forEach(function(item) { %>
+            <details class="box seo-faq-item">
+              <summary>
+                <span><%= item.q %></span>
+                <svg class="seo-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/icons/lucide-sprite.svg#chevron-down"></use></svg>
+              </summary>
+              <p><%= item.a %></p>
+            </details>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

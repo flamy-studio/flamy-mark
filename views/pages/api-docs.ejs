@@ -1,0 +1,77 @@
+<%# SPDX-License-Identifier: MPL-2.0 %>
+<section class="main-section legal-page">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-10-desktop">
+        <div class="panel-card content-card">
+          <div class="panel-header">
+            <span class="panel-dot"></span>
+            <span class="panel-header-label"><%= t('ui.apiDocs.eyebrow') %></span>
+          </div>
+          <div class="panel-body content legal-content api-docs-content">
+            <h1 class="title is-3"><%= t('ui.apiDocs.title') %></h1>
+            <p><%= t('ui.apiDocs.intro') %></p>
+
+            <h2 class="title is-5"><%= t('ui.apiDocs.baseUrlTitle') %></h2>
+            <pre><code><%= t('ui.apiDocs.baseUrlValue') %></code></pre>
+
+            <h2 class="title is-5"><%= t('ui.apiDocs.endpointTitle') %></h2>
+            <pre><code>POST /api/v1/convert</code></pre>
+            <p><%= t('ui.apiDocs.endpointBody') %></p>
+
+            <h2 class="title is-5"><%= t('ui.apiDocs.optionsTitle') %></h2>
+            <ul>
+              <li><code>removeFormatting</code></li>
+              <li><code>removeHeaders</code></li>
+              <li><code>removeLinks</code></li>
+              <li><code>removeCode</code></li>
+              <li><code>removeTables</code></li>
+              <li><code>removeHTML</code></li>
+              <li><code>removeEmoji</code></li>
+              <li><code>removeBrokenChars</code></li>
+              <li><code>removeUrls</code></li>
+              <li><code>removeMentionsAndHashtags</code></li>
+              <li><code>normalizeWhitespace</code> (default: <code>true</code>)</li>
+              <li><code>keepLists</code> (default: <code>true</code>)</li>
+            </ul>
+
+            <h2 class="title is-5"><%= t('ui.apiDocs.jsonExampleTitle') %></h2>
+            <pre><code><%= t('ui.apiDocs.jsonExample') %></code></pre>
+
+            <h2 class="title is-5"><%= t('ui.apiDocs.multipartExampleTitle') %></h2>
+            <pre><code><%= t('ui.apiDocs.multipartExample') %></code></pre>
+
+            <h2 class="title is-5"><%= t('ui.apiDocs.responseTitle') %></h2>
+            <pre><code><%= t('ui.apiDocs.responseExample') %></code></pre>
+
+            <h2 class="title is-5"><%= t('ui.apiDocs.responseMetaTitle') %></h2>
+            <p><%= t('ui.apiDocs.responseMetaBody') %></p>
+            <pre><code><%= t('ui.apiDocs.errorResponseExample') %></code></pre>
+
+            <h2 class="title is-5"><%= t('ui.apiDocs.exportTitle') %></h2>
+            <p><%= t('ui.apiDocs.exportBody') %></p>
+            <pre><code>POST /api/v1/convert?export=true</code></pre>
+
+            <h2 class="title is-5"><%= t('ui.apiDocs.validationTitle') %></h2>
+            <p><%= t('ui.apiDocs.validationBody') %></p>
+
+            <h2 class="title is-5"><%= t('ui.apiDocs.errorsTitle') %></h2>
+            <p><%= t('ui.apiDocs.errorsBody') %></p>
+
+            <h2 class="title is-5"><%= t('ui.apiDocs.limitsTitle') %></h2>
+            <p><%= t('ui.apiDocs.limitsBody') %></p>
+            <ul>
+              <li><%= t('ui.apiDocs.limitsWindow', { seconds: apiLimits.windowSeconds }) %></li>
+              <li><%= t('ui.apiDocs.limitsJson', { max: apiLimits.jsonMax }) %></li>
+              <li><%= t('ui.apiDocs.limitsUpload', { max: apiLimits.uploadMax }) %></li>
+            </ul>
+
+            <h2 class="title is-5"><%= t('ui.apiDocs.openapiTitle') %></h2>
+            <p><%= t('ui.apiDocs.openapiBody') %></p>
+            <pre><code>/api/openapi.v1.yaml</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

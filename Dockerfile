@@ -1,0 +1,51 @@
+# ===== Build stage =====
+FROM node:22-alpine AS builder
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci --ignore-scripts
+
+COPY . .
+RUN npm run build
+RUN npm prune --omit=dev --ignore-scripts
+
+
+# ===== Production stage =====
+FROM node:22-alpine
+LABEL org.opencontainers.image.source="https://github.com/flamy-studio/flamy-mark" \
+      org.opencontainers.image.licenses="MPL-2.0"
+
+WORKDIR /app
+
+# Install dumb-init for proper signal handling
+RUN apk add --no-cache dumb-init
+
+# Create non-root user
+RUN addgroup -g 1001 -S flamy && adduser -S -u 1001 -G flamy flamy
+
+# Copy only necessary files
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/views ./views
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/locales ./locales
+COPY --from=builder /app/package.json ./
+COPY --from=builder /app/LICENSE ./LICENSE
+COPY --from=builder /app/licenses ./licenses
+
+# Create logs directory
+RUN mkdir -p logs && chown -R flamy:flamy /app
+
+USER flamy
+
+ENV NODE_ENV=production
+ENV PORT=3000
+
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:3000/readyz || exit 1
+
+ENTRYPOINT ["dumb-init", "--"]
+CMD ["node", "dist/server.js"]

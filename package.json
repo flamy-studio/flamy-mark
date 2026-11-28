@@ -1,0 +1,62 @@
+{
+  "name": "flamy-mark",
+  "version": "0.9.0",
+  "description": "Self-hosted Markdown to plain text converter and safe preview",
+  "main": "dist/server.js",
+  "license": "MPL-2.0",
+  "engines": {
+    "node": "^22.13.0 || ^24.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "start": "node dist/server.js",
+    "dev": "concurrently \"npm run watch-coffee\" \"npm run watch-server\"",
+    "build": "node ./node_modules/coffeescript/bin/coffee --compile --output dist/ src/ && npm run build:css",
+    "build:css": "cleancss -o ./public/css/custom.min.css ./public/css/custom.css",
+    "watch-coffee": "node ./node_modules/coffeescript/bin/coffee --watch --compile --output dist/ src/",
+    "watch-server": "cross-env NODE_ENV=development nodemon dist/server.js",
+    "test": "npm run build && cross-env WORKERS_MAX=2 WORKERS_ENABLED=true mocha --timeout 15000 --require coffeescript/register \"tests/**/*.coffee\"",
+    "test:unit": "npm run build && cross-env WORKERS_MAX=2 WORKERS_ENABLED=true mocha --timeout 15000 --require coffeescript/register \"tests/unit/**/*.coffee\"",
+    "test:integration": "npm run build && cross-env WORKERS_MAX=2 WORKERS_ENABLED=true mocha --timeout 15000 --require coffeescript/register \"tests/integration/**/*.coffee\"",
+    "perf:bench": "node ./scripts/perf/benchmarkCleaner.js",
+    "lint": "coffee --compile --output dist/ src/",
+    "clean": "rimraf dist/"
+  },
+  "dependencies": {
+    "coffeescript": "~2.7.1",
+    "cors": "^2.8.6",
+    "dotenv": "16.4.7",
+    "ejs": "4.0.1",
+    "express": "^4.22.3",
+    "express-ejs-layouts": "2.5.1",
+    "express-rate-limit": "7.4.1",
+    "helmet": "^8.1.0",
+    "i18next": "^26.3.4",
+    "i18next-fs-backend": "^2.7.3",
+    "joi": "^17.13.9",
+    "js-yaml": "^4.3.2",
+    "lucide-static": "^0.576.0",
+    "morgan": "^1.10.1",
+    "multer": "^2.5.0",
+    "redis": "4.7.0",
+    "rehype-sanitize": "6.0.0",
+    "rehype-stringify": "10.0.1",
+    "remark-gfm": "4.0.1",
+    "remark-parse": "11.0.0",
+    "remark-rehype": "11.1.1",
+    "unified": "11.0.5",
+    "unist-util-visit": "5.1.0",
+    "winston": "3.17.0"
+  },
+  "devDependencies": {
+    "chai": "5.1.2",
+    "clean-css-cli": "^5.6.3",
+    "concurrently": "9.1.2",
+    "cross-env": "7.0.3",
+    "mocha": "^12.0.3",
+    "nodemon": "3.1.14",
+    "rimraf": "^6.1.4",
+    "supertest": "7.2.2"
+  },
+  "private": true
+}

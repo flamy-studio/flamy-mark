@@ -1,0 +1,127 @@
+<%# SPDX-License-Identifier: MPL-2.0 %>
+<div class="result-fragment">
+  <div class="result-header">
+    <div class="result-stats">
+      <span class="stat-badge"><strong><%= wordCount %></strong> <%= t('ui.counters.words') %></span>
+      <span class="stat-badge"><strong><%= charCount %></strong> <%= t('ui.counters.chars') %></span>
+    </div>
+    <div class="result-actions">
+      <button
+        class="button copy-btn"
+        data-clipboard-target="#clean-output"
+        data-result-id="<%= resultId %>"
+        data-large="<%= isLargeResult ? 'true' : 'false' %>"
+        title="<%= t('ui.buttons.copy') %>">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/icons/lucide-sprite.svg#copy"></use></svg>
+        <%= t('ui.buttons.copy') %>
+      </button>
+      <a
+        href="/download/<%= resultId %>?lang=<%= lang %>"
+        class="button"
+        title="<%= t('ui.buttons.download') %>">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/icons/lucide-sprite.svg#download"></use></svg>
+        <%= t('ui.buttons.download') %>
+      </a>
+      <% if (isLargeResult) { %>
+        <button
+          class="button load-full-btn"
+          data-result-id="<%= resultId %>"
+          data-lang="<%= lang %>"
+          title="<%= t('ui.buttons.showFull') %>">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/icons/lucide-sprite.svg#file-text"></use></svg>
+          <%= t('ui.buttons.showFull') %>
+        </button>
+      <% } %>
+    </div>
+  </div>
+
+  <% if (isLargeResult) { %>
+    <p class="result-note"><%= t('ui.result.largePreviewNotice') %></p>
+  <% } %>
+
+  <textarea
+    id="clean-output"
+    class="textarea result-textarea"
+    rows="16"
+    data-large="<%= isLargeResult ? 'true' : 'false' %>"
+    data-result-id="<%= resultId %>"
+    readonly><%= cleanText %></textarea>
+</div>
+
+<script>
+  (function() {
+    var root = document.currentScript ? document.currentScript.parentElement : document;
+    var copyBtn = root.querySelector('.copy-btn');
+    var loadBtn = root.querySelector('.load-full-btn');
+    var output = root.querySelector('#clean-output');
+
+    function setCopiedState(btn) {
+      if (!btn) return;
+      var original = btn.innerHTML;
+      btn.innerHTML = '<svg class="result-copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/icons/lucide-sprite.svg#check"></use></svg> <%= t("ui.buttons.copied") %>';
+      setTimeout(function() { btn.innerHTML = original; }, 2000);
+    }
+
+    async function fetchFullText(resultId, lang) {
+      var response = await fetch('/result/' + encodeURIComponent(resultId) + '/full?lang=' + encodeURIComponent(lang), {
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to load full text');
+      }
+
+      var data = await response.json();
+      return data.cleanText || '';
+    }
+
+    if (loadBtn && output) {
+      loadBtn.addEventListener('click', async function() {
+        var resultId = loadBtn.dataset.resultId;
+        var lang = loadBtn.dataset.lang || 'en';
+        if (!resultId) return;
+
+        loadBtn.disabled = true;
+
+        try {
+          var fullText = await fetchFullText(resultId, lang);
+          output.value = fullText;
+          output.dataset.large = 'false';
+          loadBtn.remove();
+        } catch (_) {
+          loadBtn.disabled = false;
+        }
+      });
+    }
+
+    var useClipboardJs = typeof ClipboardJS !== 'undefined' && output && output.dataset.large !== 'true';
+
+    if (copyBtn && output && (output.dataset.large === 'true' || !useClipboardJs)) {
+      copyBtn.addEventListener('click', async function() {
+        try {
+          var isLarge = output.dataset.large === 'true';
+          var textToCopy = output.value;
+
+          if (isLarge) {
+            var resultId = output.dataset.resultId;
+            if (!resultId) return;
+            textToCopy = await fetchFullText(resultId, '<%= lang %>');
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(textToCopy);
+            setCopiedState(copyBtn);
+          }
+        } catch (_) {}
+      });
+    }
+
+    if (useClipboardJs && copyBtn) {
+      var clipboard = new ClipboardJS(copyBtn);
+      clipboard.on('success', function(e) {
+        setCopiedState(e.trigger);
+        e.clearSelection();
+      });
+    }
+  })();
+</script>

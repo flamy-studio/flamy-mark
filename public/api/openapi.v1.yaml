@@ -1,0 +1,142 @@
+openapi: 3.1.0
+info:
+  title: Flamy Mark API
+  version: 1.0.0
+  description: Markdown to plain-text conversion API.
+servers:
+  - url: /
+paths:
+  /api/v1/convert:
+    post:
+      summary: Convert markdown to clean text
+      description: Accepts either JSON body with markdown or multipart/form-data with file.
+      parameters:
+        - in: query
+          name: export
+          required: false
+          schema:
+            type: boolean
+          description: If true, returns text/plain attachment instead of JSON.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [markdown]
+              properties:
+                markdown:
+                  type: string
+                  maxLength: 1048576
+                options:
+                  $ref: '#/components/schemas/CleanOptions'
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                options:
+                  type: string
+                  description: JSON string with CleanOptions
+      responses:
+        '200':
+          description: Successful conversion
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConvertResponse'
+            text/plain:
+              schema:
+                type: string
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Origin not permitted by configured CORS policy
+        '413':
+          description: Encoded request body too large
+        '415':
+          description: Unsupported request encoding
+        '422':
+          description: Markdown parsing failed
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Worker unavailable, queue full or deadline exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    CleanOptions:
+      type: object
+      additionalProperties: false
+      properties:
+        removeFormatting: { type: boolean, default: false }
+        removeHeaders: { type: boolean, default: false }
+        removeLinks: { type: boolean, default: false }
+        removeCode: { type: boolean, default: false }
+        removeTables: { type: boolean, default: false }
+        removeHTML: { type: boolean, default: false }
+        removeEmoji: { type: boolean, default: false }
+        removeBrokenChars: { type: boolean, default: false }
+        removeUrls: { type: boolean, default: false }
+        removeMentionsAndHashtags: { type: boolean, default: false }
+        normalizeWhitespace: { type: boolean, default: true }
+        keepLists: { type: boolean, default: true }
+    ConvertResponse:
+      type: object
+      required: [requestId, cleanText, wordCount, charCount]
+      properties:
+        requestId:
+          type: string
+        cleanText:
+          type: string
+        wordCount:
+          type: integer
+          minimum: 0
+        charCount:
+          type: integer
+          minimum: 0
+    ErrorResponse:
+      type: object
+      required: [error, code, message, requestId]
+      properties:
+        error:
+          type: string
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          oneOf:
+            - type: string
+            - type: object
+            - type: array
+        requestId:
+          type: string

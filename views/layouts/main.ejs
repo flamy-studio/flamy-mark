@@ -1,0 +1,157 @@
+<%# SPDX-License-Identifier: MPL-2.0 %>
+<!DOCTYPE html>
+<html lang="<%= lang %>">
+<head>
+  <% const meta = (typeof seo !== 'undefined' && seo) ? seo : null; %>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0d0d0d">
+  <title><%= meta?.title || t('ui.title') %></title>
+  <meta name="description" content="<%= meta?.description || '' %>">
+  <meta name="robots" content="<%= meta?.robots || 'index,follow' %>">
+
+  <% if (meta?.canonicalUrl) { %>
+    <link rel="canonical" href="<%= meta.canonicalUrl %>">
+  <% } %>
+
+  <% if (meta?.alternateUrls) { %>
+    <link rel="alternate" hreflang="en" href="<%= meta.alternateUrls.en %>">
+    <link rel="alternate" hreflang="ru" href="<%= meta.alternateUrls.ru %>">
+    <link rel="alternate" hreflang="x-default" href="<%= meta.alternateUrls.xDefault %>">
+  <% } %>
+
+  <% if (meta?.og) { %>
+    <meta property="og:type" content="<%= meta.og.type %>">
+    <meta property="og:title" content="<%= meta.og.title %>">
+    <meta property="og:description" content="<%= meta.og.description %>">
+    <meta property="og:url" content="<%= meta.og.url %>">
+    <meta property="og:image" content="<%= meta.og.image %>">
+    <% if (meta.og.imageWidth) { %><meta property="og:image:width" content="<%= meta.og.imageWidth %>"><% } %>
+    <% if (meta.og.imageHeight) { %><meta property="og:image:height" content="<%= meta.og.imageHeight %>"><% } %>
+    <% if (meta.og.imageType) { %><meta property="og:image:type" content="<%= meta.og.imageType %>"><% } %>
+    <% if (meta.og.imageAlt) { %><meta property="og:image:alt" content="<%= meta.og.imageAlt %>"><% } %>
+    <meta property="og:site_name" content="<%= meta.og.siteName %>">
+    <meta property="og:locale" content="<%= meta.og.locale %>">
+    <meta property="og:locale:alternate" content="<%= meta.og.localeAlternate %>">
+  <% } %>
+
+  <% if (meta?.twitter) { %>
+    <meta name="twitter:card" content="<%= meta.twitter.card %>">
+    <meta name="twitter:title" content="<%= meta.twitter.title %>">
+    <meta name="twitter:description" content="<%= meta.twitter.description %>">
+    <meta name="twitter:image" content="<%= meta.twitter.image %>">
+    <% if (meta.twitter.imageAlt) { %><meta name="twitter:image:alt" content="<%= meta.twitter.imageAlt %>"><% } %>
+  <% } %>
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-180x180.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/bulma.min.css">
+  <link rel="stylesheet" href="/css/<%= isProduction ? 'custom.min.css' : 'custom.css' %>">
+  <script src="/js/htmx.min.js" defer></script>
+  <script src="/js/clipboard.min.js" defer></script>
+
+  <% if (meta?.structuredData && meta.structuredData.length) { %>
+    <% meta.structuredData.forEach(function(item) { %>
+      <script type="application/ld+json"><%- JSON.stringify(item).replace(/</g, '\\u003c') %></script>
+    <% }) %>
+  <% } %>
+</head>
+<body hx-history="false">
+  <nav class="navbar is-dark" role="navigation" aria-label="main navigation">
+    <div class="container">
+      <div class="navbar-brand">
+        <a class="navbar-item brand-logo" href="/?lang=<%= lang %>">
+          <img src="/icons/flamy_mark.webp" class="brand-app-logo" alt="" aria-hidden="true">
+          <span class="brand-name">Flamy Mark's</span>
+        </a>
+        <a
+          role="button"
+          class="navbar-burger"
+          aria-label="<%= t('ui.nav.menu') %>"
+          aria-expanded="false"
+          data-target="main-navbar-menu"
+          data-navbar-burger>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </a>
+      </div>
+
+      <div id="main-navbar-menu" class="navbar-menu">
+        <div class="navbar-end">
+          <div class="navbar-item top-nav-links">
+            <a href="/policy?lang=<%= lang %>" class="top-nav-link"><%= t('ui.nav.policy') %></a>
+            <a href="/api-docs?lang=<%= lang %>" class="top-nav-link"><%= t('ui.nav.apiDocs') %></a>
+          </div>
+          <div class="navbar-item nav-lang">
+            <div class="lang-switcher">
+              <a href="<%= langSwitchUrls.en %>" class="<%= lang === 'en' ? 'is-active' : '' %>" data-lang-switch-link>EN</a>
+              <span class="lang-divider">/</span>
+              <a href="<%= langSwitchUrls.ru %>" class="<%= lang === 'ru' ? 'is-active' : '' %>" data-lang-switch-link>RU</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <%- body %>
+  </main>
+
+  <footer class="footer-bar">
+    <div class="container">
+      <div class="columns is-variable is-4 is-vcentered is-marginless footer-columns">
+        <div class="column p-0 has-text-centered-mobile has-text-left-tablet">
+          <p class="footer-line"><span class="footer-brand">Flamy Mark's</span> <span class="footer-dash">&mdash;</span> <span class="footer-tagline"><%= t('ui.footer') %></span></p>
+        </div>
+
+        <div class="column is-narrow-tablet p-0 has-text-centered-mobile has-text-right-tablet">
+          <div class="footer-meta">
+            <p class="studio-credit"><%= t('ui.footerStudio.prefix') %> <a href="https://flamy.studio" target="_blank" rel="noopener noreferrer">Flamy Studio</a></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-legal">
+        <p class="footer-legal-text"><%= t('ui.footerLegal') %></p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      var burger = document.querySelector('[data-navbar-burger]');
+      var menu = document.getElementById('main-navbar-menu');
+      if (!burger || !menu) return;
+
+      function setMenuState(isOpen) {
+        burger.classList.toggle('is-active', isOpen);
+        menu.classList.toggle('is-active', isOpen);
+        burger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      }
+
+      burger.addEventListener('click', function() {
+        setMenuState(!burger.classList.contains('is-active'));
+      });
+
+      menu.querySelectorAll('a').forEach(function(link) {
+        link.addEventListener('click', function() {
+          if (window.matchMedia('(max-width: 1023px)').matches) {
+            setMenuState(false);
+          }
+        });
+      });
+
+      document.addEventListener('keydown', function(evt) {
+        if (evt.key === 'Escape') setMenuState(false);
+      });
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,84 @@
+<%# SPDX-License-Identifier: MPL-2.0 %>
+<section class="main-section seo-content-section">
+  <div class="container">
+    <div class="panel-card seo-content-card">
+      <div class="panel-header">
+        <span class="panel-dot panel-dot-muted"></span>
+        <span class="panel-header-label"><%= t('ui.seoSection.eyebrow') %></span>
+      </div>
+
+      <div class="panel-body content">
+        <h2 class="title is-3 seo-content-title"><%= t('ui.seoSection.title') %></h2>
+        <p class="seo-content-subtitle"><%= t('ui.seoSection.subtitle') %></p>
+
+        <div class="columns is-multiline seo-content-grid" role="list">
+          <% const seoCards = t('ui.seoSection.cards', { returnObjects: true }) || []; %>
+          <% const seoCardIcons = ['shield-check', 'sliders-horizontal', 'server', 'link-2']; %>
+          <% seoCards.forEach(function(card, index) { %>
+            <div class="column is-6-tablet" role="listitem">
+              <article class="box seo-content-item">
+                <p class="title is-6 is-flex is-align-items-center mb-3">
+                  <span class="icon is-small mr-2 seo-content-item-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="/icons/lucide-sprite.svg#<%= seoCardIcons[index % seoCardIcons.length] %>"></use></svg>
+                  </span>
+                  <span><%= card.title %></span>
+                </p>
+                <p class="mb-0"><%= card.body %></p>
+              </article>
+            </div>
+          <% }) %>
+        </div>
+
+        <div class="seo-content-block">
+          <h3 class="title is-5 seo-content-block-title"><%= t('ui.seoSection.explainer.title') %></h3>
+          <div class="columns is-variable is-5 mt-1 seo-explainer-grid">
+            <div class="column is-6-desktop">
+              <% const explainerParagraphs = t('ui.seoSection.explainer.paragraphs', { returnObjects: true }) || []; %>
+              <div class="seo-explainer-copy">
+                <% explainerParagraphs.forEach(function(paragraph) { %>
+                  <p><%= paragraph %></p>
+                <% }) %>
+              </div>
+            </div>
+
+            <div class="column is-6-desktop">
+              <% const demo = t('ui.seoSection.explainer.demo', { returnObjects: true }) || {}; %>
+              <div class="seo-demo">
+                <article class="panel-card seo-demo-card">
+                  <div class="panel-header seo-demo-header">
+                    <span class="panel-header-label seo-demo-label"><%= demo.beforeLabel %></span>
+                  </div>
+                  <div class="panel-body seo-demo-body">
+                    <pre class="seo-demo-code"><code><%= demo.before %></code></pre>
+                  </div>
+                </article>
+                <div class="seo-demo-arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="/icons/lucide-sprite.svg#arrow-down"></use></svg>
+                </div>
+                <article class="panel-card seo-demo-card">
+                  <div class="panel-header seo-demo-header">
+                    <span class="panel-header-label seo-demo-label"><%= demo.afterLabel %></span>
+                  </div>
+                  <div class="panel-body seo-demo-body">
+                    <pre class="seo-demo-code"><code><%= demo.after %></code></pre>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="seo-content-block">
+          <h3 class="title is-5 seo-content-block-title"><%= t('ui.seoSection.useCases.title') %></h3>
+          <% const useCases = t('ui.seoSection.useCases.items', { returnObjects: true }) || []; %>
+          <ul class="seo-content-list">
+            <% useCases.forEach(function(item) { %>
+              <li><%= item %></li>
+            <% }) %>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>

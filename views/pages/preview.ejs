@@ -1,0 +1,29 @@
+<%# SPDX-License-Identifier: MPL-2.0 %>
+<section class="main-section legal-page">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-10-desktop">
+        <div class="panel-card content-card">
+          <div class="panel-header">
+            <span class="panel-dot"></span>
+            <span class="panel-header-label"><%= t('ui.preview.eyebrow') %></span>
+          </div>
+          <div class="panel-body content legal-content preview-content">
+            <% if (typeof error !== 'undefined' && error) { %>
+              <div class="error-fragment" role="alert">
+                <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/icons/lucide-sprite.svg#triangle-alert"></use></svg>
+                <span class="error-text"><%= error %></span>
+              </div>
+            <% } %>
+
+            <% if (previewHtml) { %>
+              <article class="preview-markdown"><%- previewHtml %></article>
+            <% } else { %>
+              <p class="preview-empty"><%= t('ui.preview.empty') %></p>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

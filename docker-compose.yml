@@ -1,0 +1,81 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      REDIS_URL: redis://redis:6379
+      TRUST_PROXY_HOPS: 1
+      SITE_URL: ${SITE_URL:-https://example.invalid}
+      API_CORS_ORIGINS: ${API_CORS_ORIGINS:-}
+      RATE_LIMIT_WINDOW: ${RATE_LIMIT_WINDOW:-60000}
+      RATE_LIMIT_JSON_MAX: ${RATE_LIMIT_JSON_MAX:-60}
+      RATE_LIMIT_UPLOAD_MAX: ${RATE_LIMIT_UPLOAD_MAX:-10}
+      MAX_ACTIVE_REQUESTS: ${MAX_ACTIVE_REQUESTS:-4}
+      MAX_FILE_SIZE: ${MAX_FILE_SIZE:-10485760}
+      ALLOWED_EXTENSIONS: ${ALLOWED_EXTENSIONS:-.md,.markdown}
+      DEFAULT_LANG: ${DEFAULT_LANG:-en}
+      WORKERS_ENABLED: 'true'
+      WORKERS_MAX: ${WORKERS_MAX:-1}
+      WORKERS_QUEUE_LIMIT: ${WORKERS_QUEUE_LIMIT:-8}
+      WORKERS_QUEUE_BYTES: ${WORKERS_QUEUE_BYTES:-20971520}
+      WORKERS_QUEUE_TIMEOUT_MS: ${WORKERS_QUEUE_TIMEOUT_MS:-5000}
+      WORKERS_JOB_TIMEOUT_MS: ${WORKERS_JOB_TIMEOUT_MS:-20000}
+      RESULT_TTL_SECONDS: ${RESULT_TTL_SECONDS:-1800}
+      RESULT_PREVIEW_CHARS: ${RESULT_PREVIEW_CHARS:-200000}
+      RESULT_LARGE_THRESHOLD_CHARS: ${RESULT_LARGE_THRESHOLD_CHARS:-300000}
+      REDIS_KEY_PREFIX: ${REDIS_KEY_PREFIX:-flamymark}
+      PERF_LOG_ENABLED: ${PERF_LOG_ENABLED:-false}
+      PERF_SAMPLE_RATE: ${PERF_SAMPLE_RATE:-0.05}
+      PERF_SLOW_CLEAN_MS: ${PERF_SLOW_CLEAN_MS:-250}
+      PERF_SLOW_JOB_MS: ${PERF_SLOW_JOB_MS:-400}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    networks: [backend]
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, wget, -qO-, 'http://127.0.0.1:3000/readyz']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=128m,mode=1777
+      - /app/logs:rw,nosuid,nodev,noexec,size=64m,uid=1001,gid=1001,mode=0700
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 500m
+    cpus: 1.0
+    logging:
+      options: {max-size: '10m', max-file: '3'}
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: [redis-server, --save, '', --appendonly, 'no', --maxmemory, 96mb, --maxmemory-policy, volatile-ttl]
+    networks: [backend]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 256m
+  nginx:
+    image: nginx:1.30-alpine
+    restart: unless-stopped
+    ports:
+      - '${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:80'
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    networks: [backend, edge]
+    depends_on:
+      app:
+        condition: service_healthy
+    mem_limit: 128m
+    logging:
+      options: {max-size: '5m', max-file: '2'}
+networks:
+  backend:
+    internal: true
+  edge:
