@@ -26,4 +26,4 @@ Node 22.13+ or 24, npm 10+, and a local Redis for web results. From repository r
 
 ## Migration
 
-This candidate intentionally renames Compose services to `app`, `redis`, `nginx` and networks to `backend`, `edge`. Existing internal DNS names and external network attachments are not migrated automatically. Adjust local ingress configuration; retain old stack until tested. Do not reuse old AOF volumes if expecting ephemeral results. Delete old data only under an explicit operator retention policy.
+Version 0.9.0 intentionally renames Compose services to `app`, `redis`, `nginx` and networks to `backend`, `edge`. Existing internal DNS names and external network attachments are not migrated automatically. Adjust local ingress configuration; retain old stack until tested. Do not reuse old AOF volumes if expecting ephemeral results. Delete old data only under an explicit operator retention policy.

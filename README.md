@@ -49,7 +49,7 @@ This is not an authenticated document vault. Result URLs are bearer capabilities
 
 ## Release status
 
-Version 0.9.0 has passed local compilation, all 48 automated tests and both dependency security gates. The production npm audit reported zero known vulnerabilities; four Moderate development-graph entries remain. All 13 bundled third-party assets match their upstream releases byte-for-byte. Linux CI on Node.js 22/24 and Docker/Redis acceptance passed; initial image scan found High findings; container remediation and rescan are pending. See [audit](docs/audit.md).
+Version 0.9.0 has passed local compilation, all 48 automated tests and both dependency security gates. The production npm audit reported zero known vulnerabilities; four Moderate development-graph entries remain. All 13 bundled third-party assets match their upstream releases byte-for-byte. Linux CI on Node.js 22/24 and Docker/Redis acceptance passed. After container hardening, [Trivy 0.76.2 reported zero findings across App, Redis and Nginx](https://github.com/flamy-studio/flamy-mark/actions/runs/46202053770) on 2026-11-28 UTC. Results apply to the scanned images, not future builds or live deployments. See [audit](docs/audit.md).
 
 ## License
 

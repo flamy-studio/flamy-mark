@@ -2,7 +2,7 @@
 
 # Source audit and acceptance — 2026-11-28
 
-Baseline: provided source snapshot version 0.8.12. Candidate: 0.9.0. No legacy Git history or private deployment identifiers are carried forward. This report records the initial static review, subsequent local acceptance and successful Linux/Compose acceptance. The initial image review found High findings; a remediated build and rescan are pending.
+Baseline: provided source snapshot version 0.8.12. Release baseline: 0.9.0. No legacy Git history or private deployment identifiers are carried forward. This report records the initial static review, subsequent local and Linux/Compose acceptance, initial image findings and successful container remediation/rescan.
 
 | Finding | Candidate change |
 |---|---|
@@ -66,6 +66,7 @@ Evidence: maintainer-provided PowerShell logs, Node 24.22.2 / npm 11.19.1.
 - Observed patched versions: CoffeeScript 2.7.1, Express 4.22.3, Multer 2.5.0, js-yaml 4.3.2, Mocha 12.0.3, diff 9.0.0, serialize-javascript 7.1.4, Rimraf 6.1.4. i18next 26.x, filesystem backend and Joi were updated before the successful production audit.
 - Clean install of the final lockfile on Node 24.22.2: PASS; 48/48 tests and both security gates passed again.
 - Bundled asset provenance: 13/13 SHA-256 matches against upstream packages/releases; original license notices retained (see [third-party notices](../licenses/README.md)).
+
 ## Linux and Compose acceptance — 2026-11-28 (UTC)
 
 Evidence: [CI run 46200796538](https://github.com/flamy-studio/flamy-mark/actions/runs/46200796538), commit `8c4ea013b3f21c4b956cc5d7fe776b316f374719`, maintainer-provided full job logs.
@@ -85,7 +86,7 @@ Evidence: [CI run 46200796538](https://github.com/flamy-studio/flamy-mark/action
 
 The `punycode` and `url.parse()` deprecation warnings observed in setup-node are tooling warnings, not application test failures. The images are rebuilt from mutable base tags; this run does not certify future builds or live deployments.
 
-Verdict: LOCAL AND LINUX/COMPOSE ACCEPTANCE PASSED / IMAGE REMEDIATION AND RESCAN PENDING.
+Historical verdict for this run: local and Linux/Compose acceptance passed; image remediation was still pending. Superseded by the rescan below.
 
 ## Initial container vulnerability review — 2026-11-28 (UTC)
 
@@ -99,4 +100,22 @@ Evidence: [CI run 46201392091](https://github.com/flamy-studio/flamy-mark/action
 | Nginx | 3 | 7 | 6 | 0 | 16 |
 | Total | 14 | 33 | 18 | 0 | 65 |
 
-Counts are findings, not unique CVEs. OS findings involve OpenSSL, zlib, libexpat and libxml2. App JS findings are consistent with the bundled global npm graph; the filtered report did not preserve target paths, so attribution is provisional. Remediation: refresh Alpine packages in all three images and remove unused package managers from the app runtime filesystem. No application dependencies changed. New CI prints Trivy target paths and fails on any High/Critical finding after scanning all three images. The rebuilt images and revised checks have not yet run; the first report was informational only.
+Counts are findings, not unique CVEs. OS findings involve OpenSSL, zlib, libexpat and libxml2. App JS findings are consistent with the bundled global npm graph; the filtered report did not preserve target paths, so attribution is provisional. Remediation: refresh Alpine packages in all three images and remove unused package managers from the app runtime filesystem. No application dependencies changed. New CI prints Trivy target paths and fails on any High/Critical finding after scanning all three images. The first report was informational only; its findings are superseded by the remediated image scan below.
+
+## Container remediation acceptance — 2026-11-28 (UTC)
+
+Evidence: [CI run 46202053770](https://github.com/flamy-studio/flamy-mark/actions/runs/46202053770), Docker job `141156262581`, commit `3905399`, maintainer-provided filtered log. Trivy 0.76.2; all three images rebuilt with current inherited Alpine packages and app runtime package managers removed.
+
+| Image | Initial findings | Repeat findings (all severities) |
+|---|---:|---:|
+| App | 34 | 0 |
+| Redis | 15 | 0 |
+| Nginx | 16 | 0 |
+| Total | 65 | 0 |
+
+- Runtime dependency isolation: PASS; no checked development tools or package-manager commands in app runtime; minimatch 5.1.9 remains.
+- Compose smoke with real Redis: PASS; liveness, readiness, EN/RU, API, web result, download, expiry.
+- Container security gate: PASS; zero High/Critical and zero findings at any reported severity.
+- Four Moderate development-graph npm entries remain from the verified npm audit; they are not findings in the scanned runtime images. Application source and lockfile were unchanged by container remediation.
+
+**Acceptance verdict: RELEASE BASELINE ACCEPTED (automated scope).** Local and Linux test suites, npm gates, asset provenance, Compose and remediated runtime image scan passed in the recorded runs. The final documentation-only commit must pass CI before tagging. No browser visual regression, sustained load, full license compliance audit or live production ingress acceptance is claimed. Image results are point-in-time findings, not proof of the absence of all vulnerabilities; mutable base tags and package repositories can change future builds. Deleting package managers from the runtime filesystem does not erase inherited image layers.
