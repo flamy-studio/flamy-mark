@@ -15,4 +15,4 @@ Tests cover cleaner options, worker lifecycle and concurrent outputs, JSON/multi
 
 Keep the existing CoffeeScript/Express major lines unless an advisory or specific incompatibility requires migration. npm lockfile is authoritative. Prefer targeted non-breaking dependency updates; no `npm audit fix --force`. Check vendored browser assets separately. CI gates production Moderate+ and full High+; investigate residual lower advisories before release. Dependabot proposes non-major version updates; security alerts still require review.
 
-Local tests and both dependency security gates passed on the updated graph. Linux CI and Compose acceptance remain pending. See [audit](audit.md).
+Local and Linux Node.js 22/24 tests and both dependency security gates passed on the updated graph. Compose acceptance and runtime dependency isolation also passed. See [audit](audit.md).

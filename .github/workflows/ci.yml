@@ -41,6 +41,30 @@ jobs:
           docker compose exec -T app node -e 'for (const name of ["mocha", "nodemon", "rimraf", "chai", "supertest", "cross-env", "concurrently", "clean-css-cli"]) { try { const resolved = require.resolve(name); console.error("Unexpected development package:", name, resolved); process.exitCode = 1; } catch (error) { if (error.code !== "MODULE_NOT_FOUND") throw error; } }'
           docker compose exec -T app npm ls glob minimatch --all
       - run: python3 tests/compose-smoke.py
+      - name: Review container image vulnerabilities
+        if: github.event_name != 'pull_request'
+        env:
+          TRIVY_IMAGE: aquasec/trivy:0.76.2@sha256:6fa071ef8daa2e58b90cbf1710bedca91adbb3bf98693533226f442035b836a6
+        run: |
+          set -euo pipefail
+          scan_dir=$(mktemp -d)
+          cache_dir=$(mktemp -d)
+          docker pull "$TRIVY_IMAGE"
+          docker run --rm "$TRIVY_IMAGE" --version
+          for service in app redis nginx; do
+            container=$(docker compose ps -q "$service")
+            image=$(docker inspect --format '{{.Image}}' "$container")
+            echo "::group::Image vulnerability review: $service ($image)"
+            docker image inspect --format '{{json .RepoDigests}}' "$image"
+            docker image save -o "$scan_dir/$service.tar" "$image"
+            docker run --rm \
+              -v "$scan_dir:/scan:ro" \
+              -v "$cache_dir:/root/.cache/trivy" \
+              "$TRIVY_IMAGE" image --input "/scan/$service.tar" \
+              --scanners vuln --format table --exit-code 0 --timeout 10m
+            rm -f "$scan_dir/$service.tar"
+            echo "::endgroup::"
+          done
       - if: failure()
         run: docker compose logs --no-color --tail 100
       - if: always()

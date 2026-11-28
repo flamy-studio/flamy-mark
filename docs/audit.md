@@ -2,7 +2,7 @@
 
 # Source audit and acceptance — 2026-11-28
 
-Baseline: provided source snapshot version 0.8.12. Candidate: 0.9.0. No legacy Git history or private deployment identifiers are carried forward. This report records the initial static review and subsequent local acceptance. Linux/Compose acceptance is pending.
+Baseline: provided source snapshot version 0.8.12. Candidate: 0.9.0. No legacy Git history or private deployment identifiers are carried forward. This report records the initial static review, subsequent local acceptance and successful Linux/Compose acceptance. Image vulnerability review remains pending.
 
 | Finding | Candidate change |
 |---|---|
@@ -66,6 +66,23 @@ Evidence: maintainer-provided PowerShell logs, Node 24.22.2 / npm 11.19.1.
 - Observed patched versions: CoffeeScript 2.7.1, Express 4.22.3, Multer 2.5.0, js-yaml 4.3.2, Mocha 12.0.3, diff 9.0.0, serialize-javascript 7.1.4, Rimraf 6.1.4. i18next 26.x, filesystem backend and Joi were updated before the successful production audit.
 - Clean install of the final lockfile on Node 24.22.2: PASS; 48/48 tests and both security gates passed again.
 - Bundled asset provenance: 13/13 SHA-256 matches against upstream packages/releases; original license notices retained (see [third-party notices](../licenses/README.md)).
-- Linux Node 22/24, Compose/Redis, final image dependency inventory and image vulnerability review: NOT RUN. Browser, load and public ingress acceptance: NOT RUN.
+## Linux and Compose acceptance — 2026-11-28 (UTC)
 
-Verdict: LOCAL TESTS AND SECURITY GATES PASSED / RELEASE ACCEPTANCE PENDING.
+Evidence: [CI run 46200796538](https://github.com/flamy-studio/flamy-mark/actions/runs/46200796538), commit `8c4ea013b3f21c4b956cc5d7fe776b316f374719`, maintainer-provided full job logs.
+
+| Check | Result |
+|---|---|
+| Ubuntu 26.04.1 / Node.js 22.23.5 | 48/48 tests; both npm security gates passed |
+| Ubuntu 26.04.1 / Node.js 24.22.3 | 48/48 tests; both npm security gates passed |
+| Docker build and Compose startup | PASS; app, Redis and Nginx healthy |
+| HTTP smoke with real Redis | PASS; liveness, readiness, EN/RU, API, web result, download and expiry (test TTL 5 s) |
+| Runtime dependency isolation | PASS; eight checked dev tools not resolvable in the app container |
+| npm prune --omit=dev | 231 packages audited; 0 known vulnerabilities |
+| Runtime glob/minimatch inventory | No glob; minimatch 5.1.9 via EJS/Jake/Filelist, outside the reported affected range |
+| Full development audit | Four Moderate records; no High/Critical; agreed gate passed |
+| Container image CVE review | PENDING; separate from npm audit |
+| Browser visual regression, load and public ingress acceptance | NOT RUN |
+
+The `punycode` and `url.parse()` deprecation warnings observed in setup-node are tooling warnings, not application test failures. The images are rebuilt from mutable base tags; this run does not certify future builds or live deployments.
+
+Verdict: LOCAL AND LINUX/COMPOSE ACCEPTANCE PASSED / IMAGE CVE REVIEW PENDING.

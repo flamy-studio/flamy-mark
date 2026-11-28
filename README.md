@@ -48,7 +48,7 @@ This is not an authenticated document vault. Result URLs are bearer capabilities
 
 ## Release status
 
-Version 0.9.0 has passed local compilation, all 48 automated tests and both dependency security gates. The production npm audit reported zero known vulnerabilities; four Moderate development-graph entries remain. All 13 bundled third-party assets match their upstream releases byte-for-byte. Linux CI and Docker/Redis acceptance are pending. See [audit](docs/audit.md).
+Version 0.9.0 has passed local compilation, all 48 automated tests and both dependency security gates. The production npm audit reported zero known vulnerabilities; four Moderate development-graph entries remain. All 13 bundled third-party assets match their upstream releases byte-for-byte. Linux CI on Node.js 22/24 and Docker/Redis acceptance passed; container image vulnerability review is pending. See [audit](docs/audit.md).
 
 ## License
 
